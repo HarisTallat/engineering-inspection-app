@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "inspectpro-sp", "runtimeExecutable": "python3", "runtimeArgs": ["-I", "-c", "import functools,http.server,socketserver;H=functools.partial(http.server.SimpleHTTPRequestHandler,directory='/private/tmp/claude-501/-Users-mrmacbook-Desktop-POC/cd581a27-3df2-44f8-8175-bfde97177883/scratchpad/site');socketserver.TCPServer(('127.0.0.1',4601),H).serve_forever()"], "port": 4601 }
+  ]
+}
