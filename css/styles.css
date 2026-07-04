@@ -512,13 +512,24 @@ body {
 .sig-pad { position: relative; height: 150px; border: 2px dashed var(--border-strong); border-radius: 16px; background: var(--surface-2); overflow: hidden; }
 .sig-pad svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 
-@media (max-width: 480px) {
-  body { padding: 0; align-items: stretch; }
-  .phone { width: 100vw; height: 100vh; border-radius: 0; border: none; }
-  .phone::after { display: none; }
-  .stage { gap: 0; }
+/* ---------- Responsive: fill the screen on any phone (portrait or landscape) ---------- */
+@media (max-width: 640px), (max-height: 640px) {
+  body { padding: 0; align-items: stretch; min-height: 100dvh; }
+  .stage { gap: 0; width: 100%; align-items: stretch; }
+  .phone {
+    width: 100%;
+    height: 100vh;            /* fallback for browsers without dvh */
+    height: 100dvh;           /* dynamic viewport height — no bottom-nav cutoff */
+    border-radius: 0; border: none; box-shadow: none;
+    padding-top: env(safe-area-inset-top, 0px);  /* clear notch / dynamic island */
+  }
+  .phone::after { display: none; }               /* remove faux notch on real devices */
   .hint { display: none; }
   .status-bar { padding-top: 8px; }
   .app-header { padding-top: 46px; }
-  .screen-body { padding-top: 88px; }
+  .screen-body { padding-top: 88px; padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 24px); }
+  .screen-body.no-nav { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 24px); }
+  .bottom-nav { height: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px)); padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+  .fab { bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 16px); }
+  .anno-bottom { padding-bottom: calc(26px + env(safe-area-inset-bottom, 0px)); }
 }
