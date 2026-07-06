@@ -82,8 +82,9 @@ function closeAll() { document.querySelectorAll(".scrim").forEach(s => s.remove(
 
 function toast(msg, ic = "check") {
   document.querySelectorAll(".toast").forEach(t => t.remove());
+  const m = state.lang === "ar" ? trText(msg) : msg;
   const t = document.createElement("div");
-  t.className = "toast"; t.innerHTML = `${icon(ic, 18)}<span>${msg}</span>`;
+  t.className = "toast"; t.innerHTML = `${icon(ic, 18)}<span>${m}</span>`;
   document.querySelector(".phone").appendChild(t);
   setTimeout(() => { t.style.animation = "toastIn .25s reverse"; setTimeout(() => t.remove(), 240); }, 2200);
 }
@@ -542,6 +543,7 @@ function openReportMenu(id) {
 }
 function viewPdf(id) {
   const r = DB.reports.find(x => x.id === id) || DB.reports[0];
+  if (state.lang === "ar") return viewPdfAr(r, id);
   openModal(`
     <div style="text-align:left">
       <div class="row-between" style="margin-bottom:14px"><b style="font-size:15px">PDF Preview</b><span class="hicon" style="width:32px;height:32px" onclick="closeAll()">${icon("plus", 16)}</span></div>
@@ -574,6 +576,43 @@ function viewPdf(id) {
         </div>
       </div>
       <button class="btn btn-primary mt16" onclick="closeAll();sharePdf('${id}')">Share Report</button>
+    </div>`);
+}
+// Fully Arabic RTL PDF preview
+function viewPdfAr(r, id) {
+  const type = AR[r.type] || r.type, client = AR[r.client] || r.client, eng = AR[r.engineer] || r.engineer, rating = AR[r.rating] || r.rating;
+  openModal(`
+    <div style="text-align:right" dir="rtl" data-no-tr>
+      <div class="row-between" style="margin-bottom:14px"><b style="font-size:15px;font-family:'Cairo'">معاينة PDF</b><span class="hicon" style="width:32px;height:32px" onclick="closeAll()">${icon("plus", 16)}</span></div>
+      <div dir="rtl" style="background:#fff;border:1px solid var(--border);border-radius:12px;padding:16px;box-shadow:var(--shadow);color:#12141d;font-family:'Cairo',sans-serif;text-align:right">
+        <div style="height:6px;width:60px;background:${r.cover};border-radius:6px;margin-bottom:12px;margin-right:auto;margin-left:0"></div>
+        <div style="font-size:15px;font-weight:800">تقرير فحص هندسي</div>
+        <div style="font-size:11px;color:#5b6072;margin-top:2px">${r.id} · ${r.date}</div>
+        <div style="display:flex;gap:12px;margin-top:14px;font-size:10px">
+          <div style="flex:1;text-align:right;border-right:2px solid ${r.cover};padding-right:8px">Engineering Inspection Report<br><span style="color:#9aa0b4">${type}</span></div>
+        </div>
+        <div style="margin-top:14px;font-size:11px;color:#5b6072;line-height:1.7">
+          <div style="display:flex;justify-content:space-between"><span>العميل</span><b style="color:#12141d">${client}</b></div>
+          <div style="display:flex;justify-content:space-between"><span>عدد الملاحظات</span><b style="color:#12141d">${r.observations}</b></div>
+          <div style="display:flex;justify-content:space-between"><span>تقييم العقار</span><b style="color:#12141d">${rating}</b></div>
+        </div>
+        <div style="margin-top:12px;font-size:9.5px;color:#9aa0b4;font-weight:700">المحتويات</div>
+        <div style="margin-top:5px;font-size:10px;color:#5b6072;line-height:1.7">
+          <div style="display:flex;justify-content:space-between"><span>1 · الغلاف وتفاصيل العقار</span><span>01</span></div>
+          <div style="display:flex;justify-content:space-between"><span>2 · الملاحظات (${r.observations})</span><span>02</span></div>
+          <div style="display:flex;justify-content:space-between"><span>3 · الملخص التنفيذي</span><span>${String(r.observations + 2).padStart(2, "0")}</span></div>
+          <div style="display:flex;justify-content:space-between"><span>4 · إخلاء المسؤولية والتوقيع</span><span>${String(r.observations + 3).padStart(2, "0")}</span></div>
+        </div>
+        <div style="margin-top:10px;padding:8px 10px;background:#f8f9fd;border-radius:8px;font-size:8.5px;color:#9aa0b4;line-height:1.6">
+          <b style="color:#5b6072">إخلاء مسؤولية:</b> يعكس هذا التقرير الظروف الظاهرة وقت الفحص ولا يضمن العيوب الخفية. الملاحظات استرشادية ومُعدّة وفق المعايير المهنية لهيئة المهندسين السعودية.
+        </div>
+        <div style="margin-top:12px;height:1px;background:#eceef4"></div>
+        <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center">
+          <div style="font-size:9px;color:#9aa0b4">م. ${eng}<br>معتمد ومختوم من هيئة المهندسين</div>
+          <div style="width:40px;height:40px;border-radius:50%;border:2px dashed ${r.cover};display:grid;place-items:center;color:${r.cover};font-size:8px;font-weight:700;font-family:'Cairo'">ختم</div>
+        </div>
+      </div>
+      <button class="btn btn-primary mt16" onclick="closeAll();sharePdf('${id}')">مشاركة التقرير</button>
     </div>`);
 }
 function sharePdf(id) {
@@ -1128,17 +1167,47 @@ Object.assign(AR, {
   // Misc
   "Report No. will be": "رقم التقرير سيكون",
   "Hi, Khalid 👋": "مرحبًا، خالد 👋", "Khalid": "خالد",
+  // Toast messages
+  "Welcome back, Khalid": "مرحبًا بعودتك، خالد", "Invalid username or password": "اسم المستخدم أو كلمة المرور غير صحيحة",
+  "Dark mode enabled": "تم تفعيل الوضع الداكن", "Light mode enabled": "تم تفعيل الوضع الفاتح",
+  "All marked as read": "تم تعليم الكل كمقروء", "Client updated": "تم تحديث العميل",
+  "Observation added": "تمت إضافة الملاحظة", "Observation duplicated": "تم نسخ الملاحظة", "Observation removed": "تمت إزالة الملاحظة",
+  "Filters applied": "تم تطبيق التصفية", "PDF downloaded": "تم تنزيل ملف PDF", "Report deleted": "تم حذف التقرير",
+  "Annotated photo saved": "تم حفظ الصورة المعلّقة", "Annotation saved": "تم حفظ التعليق", "Crop frame applied": "تم تطبيق إطار القص",
+  "Photo captured": "تم التقاط الصورة", "Gallery opened": "تم فتح المعرض", "Saved as draft": "تم الحفظ كمسودة",
+  "All inspections synced": "تمت مزامنة جميع عمليات الفحص", "Syncing…": "جارٍ المزامنة…", "Support chat opened": "تم فتح محادثة الدعم",
+  "Signature saved": "تم حفظ التوقيع", "Report returned to engineer": "تمت إعادة التقرير إلى المهندس",
+  "Password reset link sent": "تم إرسال رابط إعادة التعيين", "Logo upload": "رفع الشعار",
+  "Report Approved": "تم اعتماد التقرير", "PDF Preview": "معاينة PDF", "Share Report": "مشاركة التقرير",
 });
 // Units / tokens replaced anywhere they appear
 const AR_UNITS = { "SAR": "ر.س", "sqm": "م²", "floors": "طابق", "photos": "صور", "MB": "ميجابايت", "properties": "عقار" };
 // keys long enough to safely replace as substrings inside combined strings (e.g. "Type · District")
 const AR_SUBKEYS = Object.keys(AR).filter(k => k.length >= 5).sort((a, b) => b.length - a.length);
+// toast-only fragment replacements (kept out of DOM translation to avoid over-matching)
+const AR_TOAST_SUB = [
+  [" template loaded", " — تم تحميل القالب"], ["Shared via ", "تمت المشاركة عبر "],
+  ["Calling ", "جارٍ الاتصال بـ "], ["Message sent to ", "تم إرسال رسالة إلى "],
+  ["Opening editor for ", "جارٍ فتح محرر "], ["Editing ", "جارٍ تعديل "], ["Opening ", "جارٍ فتح "],
+  [" added", " أُضيف"], [" deleted", " حُذف"], [" removed", " أُزيل"], [" updated", " حُدّث"], [" settings", " — الإعدادات"],
+];
+// translate a plain string (used for toasts, which aren't in the DOM at render time)
+function trText(s) {
+  if (state.lang !== "ar" || !s) return s;
+  if (AR[s] !== undefined) return AR[s];
+  let v = s;
+  for (const k of AR_SUBKEYS) { if (v.includes(k)) v = v.split(k).join(AR[k]); }
+  for (const u in AR_UNITS) { if (v.includes(u)) v = v.split(u).join(AR_UNITS[u]); }
+  for (const [a, b] of AR_TOAST_SUB) { if (v.includes(a)) v = v.split(a).join(b); }
+  return v;
+}
 
 function translateDOM(root) {
   if (state.lang !== "ar") return;
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
   const nodes = []; let n; while ((n = walker.nextNode())) nodes.push(n);
   nodes.forEach(node => {
+    if (node.parentElement && node.parentElement.closest("[data-no-tr]")) return; // author-controlled region
     const raw = node.nodeValue; if (!raw || !raw.trim()) return;
     const key = raw.trim();
     if (AR[key] !== undefined) { node.nodeValue = raw.replace(key, AR[key]); return; }
