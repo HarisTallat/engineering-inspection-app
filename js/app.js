@@ -484,7 +484,7 @@ SCREENS.reportDetail = ({ id }) => {
       <div class="card">
         <div class="row-between small"><span class="muted">Property Rating</span><b>${r.rating}</b></div>
         <div class="bar-track mt12"><div class="bar-fill" style="width:${ratingPct(r.rating)}%"></div></div>
-        <p class="small muted mt12">This ${r.type.toLowerCase()} presents ${r.critical} critical finding(s) requiring immediate attention. Estimated remediation prioritised by severity. Full corrective actions detailed per observation.</p>
+        <p class="small muted mt12">${execSummary(r)}</p>
       </div>
 
       <div style="display:flex;gap:10px;margin-top:20px">
@@ -496,6 +496,13 @@ SCREENS.reportDetail = ({ id }) => {
   });
 };
 function ratingPct(r) { return { "Excellent": 100, "Very Good": 82, "Good": 64, "Fair": 44, "Poor": 22 }[r] || 60; }
+function execSummary(r) {
+  if (state.lang === "ar") {
+    const t = AR[r.type] || r.type;
+    return `يعرض هذا الـ${t} ${r.critical} ملاحظة حرجة تتطلب اهتمامًا فوريًا. رُتِّبت أولويات الإصلاح حسب الخطورة، مع تفصيل الإجراءات التصحيحية لكل ملاحظة.`;
+  }
+  return `This ${r.type.toLowerCase()} presents ${r.critical} critical finding(s) requiring immediate attention. Estimated remediation prioritised by severity. Full corrective actions detailed per observation.`;
+}
 
 function openObs(id, i) {
   const r = DB.reports.find(x => x.id === id); const o = r.obs[i];
@@ -1060,6 +1067,73 @@ const AR_RULES = [
 // substrings that appear inside larger dynamic strings
 const AR_SUB = [["vs last month", "مقارنة بالشهر الماضي"]];
 
+// ---- Data / content strings (so the whole app is Arabic, not just the UI shell) ----
+Object.assign(AR, {
+  // Cities & districts
+  "Riyadh": "الرياض", "Jeddah": "جدة", "Dammam": "الدمام", "Mecca": "مكة",
+  "Al-Olaya": "العليا", "Al-Nakheel": "النخيل", "Al-Hamra": "الحمراء", "Al-Salamah": "السلامة", "Al-Faisaliyah": "الفيصلية",
+  // Clients
+  "Abdullah Al-Rashid": "عبدالله الراشد", "Al-Faisaliah Developments": "شركة الفيصلية للتطوير",
+  "Mona Al-Subai": "منى السبيعي", "Rawabi Holding Co.": "شركة روابي القابضة", "Tariq Bin Nasser": "طارق بن ناصر",
+  "Rawabi Holding": "شركة روابي",
+  // Engineers & roles
+  "Khalid Al-Otaibi": "خالد العتيبي", "Sara Al-Harbi": "سارة الحربي", "Faisal Al-Dosari": "فيصل الدوسري",
+  "Noura Al-Qahtani": "نورة القحطاني", "Omar Al-Ghamdi": "عمر الغامدي",
+  "Senior Structural Engineer": "مهندس إنشائي أول", "MEP Inspection Engineer": "مهندس فحص كهروميكانيكي",
+  "Civil Inspection Engineer": "مهندس فحص مدني", "Architectural Engineer": "مهندس معماري", "HVAC Inspection Engineer": "مهندس فحص تكييف",
+  // Months (chart)
+  "Jan": "يناير", "Feb": "فبراير", "Mar": "مارس", "Apr": "أبريل", "May": "مايو", "Jun": "يونيو",
+  // Addresses
+  "King Fahd Rd, Tower B": "طريق الملك فهد، برج ب", "Villa 22, Street 14": "فيلا 22، شارع 14",
+  "Block 4, Corniche Area": "بلوك 4، منطقة الكورنيش", "Apt 501, Rose Residence": "شقة 501، سكن الورد", "Duplex 7, Palm District": "دوبلكس 7، حي النخيل",
+  // Observation titles
+  "Structural crack in column C-14": "شق إنشائي في العمود C-14", "Roof waterproofing membrane failure": "فشل غشاء عزل السقف",
+  "Main distribution board overheating": "ارتفاع حرارة لوحة التوزيع الرئيسية", "HVAC duct insulation degradation": "تدهور عزل مجاري التكييف",
+  "Floor tile hollow sound — lobby": "صوت أجوف ببلاط أرضية البهو", "Minor plumbing leak — guest bathroom": "تسرب سباكة طفيف — حمام الضيوف",
+  "Paint peeling on north facade": "تقشر الدهان بالواجهة الشمالية", "Water tank contamination risk": "خطر تلوث خزان المياه",
+  "Exposed reinforcement — basement slab": "حديد تسليح مكشوف — بلاطة القبو", "Window seal gap — living room": "فجوة إحكام النافذة — غرفة المعيشة",
+  "Roof drainage slope insufficient": "ميل تصريف السقف غير كافٍ", "Minor plumbing leak — bathroom": "تسرب سباكة طفيف — حمام", "Roof waterproofing failure": "فشل عزل السقف",
+  // Recommendations
+  "Immediate epoxy injection and load assessment by structural consultant.": "حقن إيبوكسي فوري وتقييم الأحمال بواسطة استشاري إنشائي.",
+  "Full re-application of SBS membrane over 320 sqm roof area.": "إعادة تطبيق كاملة لغشاء SBS على مساحة سقف 320 م².",
+  "Replace breakers and re-torque terminals; thermal recheck.": "استبدال القواطع وإعادة ربط الأطراف؛ إعادة فحص حراري.",
+  "Replace insulation on level 8-10 supply ducts.": "استبدال العزل في مجاري التزويد بالطوابق 8-10.",
+  "Re-lay 24 sqm of hollow porcelain tiles.": "إعادة تركيب 24 م² من بلاط البورسلين الأجوف.",
+  "Replace mixer cartridge and reseal joint.": "استبدال خرطوشة الخلاط وإعادة إحكام الوصلة.",
+  "Sand and re-coat with weather-resistant paint.": "صنفرة وإعادة طلاء بدهان مقاوم للطقس.",
+  "Drain, sterilize and install new sealed access covers.": "تصريف وتعقيم وتركيب أغطية وصول محكمة جديدة.",
+  "Chip, treat corrosion, and apply repair mortar.": "إزالة الطبقة، معالجة التآكل، وتطبيق مونة الإصلاح.",
+  "Re-apply silicone sealant around aluminium frame.": "إعادة تطبيق مانع تسرب سيليكون حول الإطار الألمنيوم.",
+  "Add screed to correct fall toward outlets.": "إضافة طبقة لتصحيح الميل نحو المخارج.",
+  // Notifications
+  "Stay up to date": "ابقَ على اطلاع", "Report generated": "تم إنشاء التقرير",
+  "RPT-2026-000124 PDF is ready to share.": "ملف PDF للتقرير RPT-2026-000124 جاهز للمشاركة.",
+  "3 critical observations": "3 ملاحظات حرجة", "RPT-2026-000125 flagged for urgent attention.": "تم وضع علامة على RPT-2026-000125 لاهتمام عاجل.",
+  "Sync complete": "اكتملت المزامنة", "All inspections backed up to iCloud & Firebase.": "تم نسخ جميع عمليات الفحص إلى iCloud وFirebase.",
+  "Draft saved": "تم حفظ المسودة", "RPT-2026-000121 saved to your drafts.": "تم حفظ RPT-2026-000121 في مسوداتك.",
+  "Reminder": "تذكير", "Inspection for Rawabi Holding scheduled tomorrow.": "فحص شركة روابي مجدول غدًا.",
+  "12m ago": "قبل 12 دقيقة", "1h ago": "قبل ساعة", "3h ago": "قبل 3 ساعات", "6h ago": "قبل 6 ساعات", "1d ago": "قبل يوم",
+  // FAQ
+  "How do I generate a bilingual PDF?": "كيف أنشئ ملف PDF ثنائي اللغة؟",
+  "Open any completed report and tap View PDF. Reports render in Arabic (RTL) and English automatically.": "افتح أي تقرير مكتمل واضغط عرض PDF. تُعرض التقارير بالعربية (من اليمين لليسار) والإنجليزية تلقائيًا.",
+  "How does offline mode work?": "كيف يعمل وضع عدم الاتصال؟",
+  "Inspections are saved locally and sync automatically once you're back online.": "تُحفظ عمليات الفحص محليًا وتُزامَن تلقائيًا عند عودة الاتصال.",
+  "Can I reuse observation templates?": "هل يمكنني إعادة استخدام قوالب الملاحظات؟",
+  "Yes — tap 'Use template' while adding observations to load a predefined finding.": "نعم — اضغط 'استخدام قالب' أثناء إضافة الملاحظات لتحميل ملاحظة معدّة مسبقًا.",
+  "How are reports approved?": "كيف تُعتمد التقارير؟",
+  "Submitted reports enter the Admin approval queue for review before finalisation.": "تدخل التقارير المرسلة قائمة الاعتماد للمراجعة قبل الإنهاء.",
+  "Our support team replies within 2 hours.": "يرد فريق الدعم خلال ساعتين.",
+  // Offline
+  "Inspections, photos and drafts are saved on-device.": "تُحفظ عمليات الفحص والصور والمسودات على الجهاز.",
+  // Misc
+  "Report No. will be": "رقم التقرير سيكون",
+  "Hi, Khalid 👋": "مرحبًا، خالد 👋", "Khalid": "خالد",
+});
+// Units / tokens replaced anywhere they appear
+const AR_UNITS = { "SAR": "ر.س", "sqm": "م²", "floors": "طابق", "photos": "صور", "MB": "ميجابايت", "properties": "عقار" };
+// keys long enough to safely replace as substrings inside combined strings (e.g. "Type · District")
+const AR_SUBKEYS = Object.keys(AR).filter(k => k.length >= 5).sort((a, b) => b.length - a.length);
+
 function translateDOM(root) {
   if (state.lang !== "ar") return;
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
@@ -1069,7 +1143,11 @@ function translateDOM(root) {
     const key = raw.trim();
     if (AR[key] !== undefined) { node.nodeValue = raw.replace(key, AR[key]); return; }
     for (const [re, rep] of AR_RULES) { if (re.test(key)) { node.nodeValue = raw.replace(key, key.replace(re, rep)); return; } }
-    let v = raw; for (const [s, r] of AR_SUB) { if (v.includes(s)) v = v.split(s).join(r); }
+    if (!/[A-Za-z]/.test(raw)) return;
+    let v = raw;
+    for (const k of AR_SUBKEYS) { if (v.includes(k)) v = v.split(k).join(AR[k]); }
+    for (const u in AR_UNITS) { if (v.includes(u)) v = v.split(u).join(AR_UNITS[u]); }
+    for (const [s, r] of AR_SUB) { if (v.includes(s)) v = v.split(s).join(r); }
     if (v !== raw) node.nodeValue = v;
   });
   root.querySelectorAll("input[placeholder],textarea[placeholder]").forEach(el => {
