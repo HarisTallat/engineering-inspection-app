@@ -2,7 +2,7 @@
    InspectPro — App Shell, Router & Screens
    ============================================================ */
 
-const state = { role: "admin", tab: "home", stack: [], filter: "all", theme: "light", builderObs: null };
+const state = { role: "engineer", tab: "home", stack: [], filter: "all", theme: "light", builderObs: null, lang: "en" };
 const app = document.getElementById("app");
 const INIT = {}; // post-render hooks keyed by screen name
 
@@ -21,6 +21,7 @@ function render(name, params, anim) {
   if (!fn) return;
   const html = fn(params);
   app.innerHTML = html;
+  if (state.lang === "ar") translateDOM(app);
   const scr = app.querySelector(".screen");
   if (scr) { scr.classList.add(anim === "pop" ? "pop" : "enter"); }
   app.scrollTop = 0;
@@ -67,12 +68,14 @@ function openSheet(html) {
   s.className = "scrim"; s.onclick = e => { if (e.target === s) closeOverlay(s); };
   s.innerHTML = `<div class="sheet"><div class="grip"></div>${html}</div>`;
   document.querySelector(".phone").appendChild(s);
+  if (state.lang === "ar") translateDOM(s);
 }
 function openModal(html) {
   const s = document.createElement("div");
   s.className = "scrim center"; s.onclick = e => { if (e.target === s) closeOverlay(s); };
   s.innerHTML = `<div class="modal">${html}</div>`;
   document.querySelector(".phone").appendChild(s);
+  if (state.lang === "ar") translateDOM(s);
 }
 function closeOverlay(el) { const s = el || document.querySelector(".scrim"); if (s) { s.style.animation = "fade .2s reverse"; setTimeout(() => s.remove(), 180); } }
 function closeAll() { document.querySelectorAll(".scrim").forEach(s => s.remove()); }
@@ -638,7 +641,7 @@ SCREENS.settings = () => screen({
     <div class="section-title" style="margin-top:4px"><h3>Preferences</h3></div>
     <div class="card" style="padding:6px 0">
       ${toggleRow("moon", "Dark Mode", state.theme === "dark", "toggleTheme()")}
-      ${menuRowVal("globe", "Language", "English · العربية")}
+      ${menuRowVal("globe", "Language", state.lang === "ar" ? "العربية" : "English", "openLanguage()")}
       ${toggleRow("bell", "Push Notifications", true)}
       ${toggleRow("download", "Auto Cloud Backup", true)}
     </div>
@@ -739,8 +742,8 @@ function menuRow(ic, label, action, danger) {
     <div style="display:flex;align-items:center;gap:12px"><span class="${danger ? "" : "muted"}" style="${danger ? "color:var(--red)" : ""}">${icon(ic, 19)}</span><span style="font-weight:600;font-size:14px;${danger ? "color:var(--red)" : ""}">${label}</span></div>
     ${danger ? "" : `<span class="muted">${icon("chevron", 16)}</span>`}</div>`;
 }
-function menuRowVal(ic, label, val) {
-  return `<div class="row-between" style="padding:13px 16px;cursor:pointer" onclick="toast('${label} settings','settings')">
+function menuRowVal(ic, label, val, action) {
+  return `<div class="row-between" style="padding:13px 16px;cursor:pointer" onclick="${action || `toast('${label} settings','settings')`}">
     <div style="display:flex;align-items:center;gap:12px"><span class="muted">${icon(ic, 19)}</span><span style="font-weight:600;font-size:14px">${label}</span></div>
     <span class="small muted">${val}</span></div>`;
 }
@@ -946,6 +949,159 @@ function runSync() {
     <p class="muted small mt12">Uploading ${DB.syncQueue.length} inspections to Firebase & iCloud.</p>`);
   const fill = document.querySelector(".modal .bar-fill");
   let p = 8; const iv = setInterval(() => { p += 12 + Math.round(p / 8); if (fill) fill.style.width = Math.min(p, 100) + "%"; if (p >= 100) { clearInterval(iv); closeAll(); toast("All inspections synced", "check"); } }, 220);
+}
+
+/* ============================================================
+   BILINGUAL SUPPORT — English ⇄ العربية (RTL)
+   Post-render DOM translation so screens stay untouched.
+   ============================================================ */
+const AR = {
+  // Navigation
+  "Home": "الرئيسية", "Reports": "التقارير", "Clients": "العملاء", "Profile": "الملف الشخصي",
+  // Dashboard
+  "Inspection overview": "نظرة عامة على الفحص", "Reports this month": "تقارير هذا الشهر",
+  "Total Reports": "إجمالي التقارير", "Total Clients": "إجمالي العملاء",
+  "Monthly Revenue": "الإيراد الشهري", "Avg Prep Time": "متوسط وقت الإعداد",
+  "Quick Actions": "إجراءات سريعة", "New Report": "تقرير جديد", "Capture Photo": "التقاط صورة",
+  "Templates": "القوالب", "Reports Trend": "اتجاه التقارير", "Recent Reports": "أحدث التقارير", "See all": "عرض الكل",
+  // Reports list & statuses
+  "Previous Reports": "التقارير السابقة", "All": "الكل", "Draft": "مسودة", "Pending": "قيد الانتظار",
+  "In Review": "قيد المراجعة", "Approved": "معتمد", "Rejected": "مرفوض",
+  // Clients
+  "Add Client": "إضافة عميل", "Edit Client": "تعديل العميل", "Delete Client": "حذف العميل",
+  "Delete Client?": "حذف العميل؟", "New Inspection for Client": "فحص جديد للعميل", "Call Client": "الاتصال بالعميل",
+  "Client Name": "اسم العميل", "Phone Number": "رقم الهاتف", "City": "المدينة",
+  "Save Client": "حفظ العميل", "Save Changes": "حفظ التغييرات", "Cancel": "إلغاء", "Delete": "حذف",
+  "Properties": "العقارات", "Tap a client to view, edit or delete.": "اضغط على عميل للعرض أو التعديل أو الحذف.",
+  // Report detail
+  "Observations": "الملاحظات", "Critical": "حرجة", "Photos": "الصور", "Rating": "التقييم",
+  "Client": "العميل", "Engineer": "المهندس", "Address": "العنوان", "Area / Floors": "المساحة / الطوابق",
+  "Executive Summary": "الملخص التنفيذي", "Property Rating": "تقييم العقار",
+  "Share": "مشاركة", "View PDF": "عرض PDF", "Edit Report": "تعديل التقرير",
+  // Property types / ratings / severity / classification
+  "Villa": "فيلا", "Apartment": "شقة", "Duplex": "دوبلكس", "Residential Building": "مبنى سكني", "Commercial Building": "مبنى تجاري",
+  "Excellent": "ممتاز", "Very Good": "جيد جدًا", "Good": "جيد", "Fair": "مقبول", "Poor": "ضعيف",
+  "High": "عالية", "Medium": "متوسطة", "Low": "منخفضة",
+  "Major": "رئيسية", "Minor": "طفيفة", "Cosmetic": "تجميلية", "Preventive Maintenance": "صيانة وقائية",
+  // Categories
+  "Categories": "الفئات", "Add Category": "إضافة فئة", "Edit Category": "تعديل الفئة",
+  "Structural Elements": "العناصر الإنشائية", "Roof": "السقف", "Waterproofing": "العزل المائي",
+  "Plumbing": "السباكة", "Electrical System": "النظام الكهربائي", "Doors": "الأبواب", "Windows": "النوافذ",
+  "Flooring": "الأرضيات", "Painting": "الدهان", "HVAC": "التكييف", "Water Tanks": "خزانات المياه",
+  "Exterior Works": "الأعمال الخارجية", "General Notes": "ملاحظات عامة",
+  "Reorder with the arrows — this controls how categories appear in every report.": "أعد الترتيب بالأسهم — يتحكم هذا في ظهور الفئات في كل تقرير.",
+  // Observation sheet / builder
+  "Recommendation": "التوصية", "Measurements": "القياسات", "Estimated Repair Cost": "تكلفة الإصلاح التقديرية",
+  "Close": "إغلاق", "Crack Width": "عرض الشق", "Moisture": "الرطوبة", "Temperature": "الحرارة",
+  "Voltage": "الجهد", "Current": "التيار", "Thermal": "حراري",
+  "New Observation": "ملاحظة جديدة", "Observation Title": "عنوان الملاحظة", "Category": "الفئة",
+  "Severity": "الخطورة", "Classification": "التصنيف", "Professional Recommendation": "توصية مهنية",
+  "Est. Repair Cost": "تكلفة الإصلاح", "Camera": "الكاميرا", "Gallery": "المعرض", "Add Observation": "إضافة ملاحظة",
+  "Use template": "استخدام قالب", "Review & Generate PDF": "مراجعة وإنشاء PDF",
+  "Reorder, duplicate or remove findings before generating.": "أعد الترتيب أو انسخ أو احذف الملاحظات قبل الإنشاء.",
+  // New report
+  "New Inspection": "فحص جديد", "Step 1 of 3 · Property details": "الخطوة 1 من 3 · تفاصيل العقار",
+  "Step 2 of 3 · Add findings": "الخطوة 2 من 3 · إضافة الملاحظات", "District": "الحي",
+  "Property Address": "عنوان العقار", "Property Type": "نوع العقار", "Area (sqm)": "المساحة (م²)",
+  "Floors": "عدد الطوابق", "Inspection Date": "تاريخ الفحص", "Continue to Observations": "المتابعة إلى الملاحظات",
+  // Profile
+  "Engineer Profile": "ملف المهندس", "SCE Certified Engineer": "مهندس معتمد من هيئة المهندسين",
+  "SCE Membership": "عضوية هيئة المهندسين", "Phone": "الهاتف", "Email": "البريد الإلكتروني", "Based in": "المقر",
+  "On-time": "في الوقت", "Account": "الحساب", "Company Logo, Stamp & Signature": "شعار الشركة والختم والتوقيع",
+  "Notifications": "الإشعارات", "Settings": "الإعدادات", "Help & Support": "المساعدة والدعم", "Sign Out": "تسجيل الخروج",
+  // Settings
+  "Preferences": "التفضيلات", "Dark Mode": "الوضع الداكن", "Language": "اللغة",
+  "Push Notifications": "إشعارات الدفع", "Auto Cloud Backup": "النسخ الاحتياطي السحابي",
+  "Report & Media": "التقارير والوسائط", "Manage Categories": "إدارة الفئات", "Offline & Sync": "دون اتصال والمزامنة",
+  "Signature & Stamp": "التوقيع والختم", "PDF Quality": "جودة PDF", "Image Quality": "جودة الصور",
+  "About": "حول", "Help & FAQ": "المساعدة والأسئلة الشائعة", "Version": "الإصدار", "Terms & Privacy": "الشروط والخصوصية",
+  "High · Print-ready": "عالية · جاهزة للطباعة", "High (compressed)": "عالية (مضغوطة)",
+  // Offline
+  "You're offline": "أنت غير متصل", "Auto-sync when reconnected": "مزامنة تلقائية عند إعادة الاتصال",
+  "Working offline is fully supported": "العمل دون اتصال مدعوم بالكامل", "Pending Upload": "في انتظار الرفع", "Sync Now": "المزامنة الآن",
+  // Help
+  "FAQ": "الأسئلة الشائعة", "Still need help?": "هل ما زلت بحاجة إلى مساعدة؟", "Contact Support": "تواصل مع الدعم",
+  // Annotate
+  "Annotate Photo": "التعليق على الصورة", "Draw": "رسم", "Arrow": "سهم", "Circle": "دائرة",
+  "Rectangle": "مستطيل", "Text": "نص", "Number": "رقم", "Measure": "قياس", "Crop": "قص", "Zoom": "تكبير",
+  // Login
+  "Welcome back": "مرحبًا بعودتك", "Sign in to continue to InspectPro.": "سجّل الدخول للمتابعة إلى InspectPro.",
+  "Username": "اسم المستخدم", "Password": "كلمة المرور", "Remember me": "تذكرني",
+  "Forgot password?": "نسيت كلمة المرور؟", "Sign In": "تسجيل الدخول", "Secured with Firebase Authentication": "محمي بمصادقة Firebase",
+  // Templates
+  "Observation Templates": "قوالب الملاحظات", "Water Leakage": "تسرب المياه", "Structural Crack": "شق إنشائي",
+  "Roof Waterproofing Failure": "فشل عزل السقف", "Floor Tile Hollow Sound": "صوت أجوف ببلاط الأرضية",
+  "Plumbing Defect": "عيب سباكة", "Electrical Hazard": "خطر كهربائي",
+  // Sharing / filters
+  "Share Report": "مشاركة التقرير", "Email": "البريد", "Save PDF": "حفظ PDF",
+  "Filter Reports": "تصفية التقارير", "Status": "الحالة", "Reset": "إعادة تعيين", "Apply": "تطبيق",
+  "RECENT": "الأخيرة", "Generate Report": "إنشاء التقرير", "Save as Draft": "حفظ كمسودة", "Generate PDF Report": "إنشاء تقرير PDF",
+  // Placeholders
+  "Search by client, report no, address": "البحث بالعميل أو رقم التقرير أو العنوان",
+  "Search clients": "البحث عن العملاء", "Search help articles": "البحث في مقالات المساعدة",
+  "Client, report no, address": "العميل، رقم التقرير، العنوان",
+};
+// dynamic patterns (regex → replacement using $1 etc.)
+const AR_RULES = [
+  [/^Hi, (.+?) 👋$/, "مرحبًا، $1 👋"],
+  [/^(\d+) total$/, "$1 إجمالاً"],
+  [/^(\d+) inspections$/, "$1 فحصًا"],
+  [/^(\d+) active clients$/, "$1 عميل نشط"],
+  [/^(\d+) properties$/, "$1 عقار"],
+  [/^(\d+) obs$/, "$1 ملاحظة"],
+  [/^(\d+) critical$/, "$1 حرجة"],
+  [/^(\d+) inspection categories$/, "$1 فئة فحص"],
+  [/^Position (\d+)$/, "الموضع $1"],
+  [/^(\d+) uses$/, "$1 استخدام"],
+  [/^(\d+) items queued$/, "$1 عنصر في الانتظار"],
+  [/^(\d+) photos$/, "$1 صورة"],
+  [/^Findings \((\d+)\)$/, "الملاحظات ($1)"],
+];
+// substrings that appear inside larger dynamic strings
+const AR_SUB = [["vs last month", "مقارنة بالشهر الماضي"]];
+
+function translateDOM(root) {
+  if (state.lang !== "ar") return;
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+  const nodes = []; let n; while ((n = walker.nextNode())) nodes.push(n);
+  nodes.forEach(node => {
+    const raw = node.nodeValue; if (!raw || !raw.trim()) return;
+    const key = raw.trim();
+    if (AR[key] !== undefined) { node.nodeValue = raw.replace(key, AR[key]); return; }
+    for (const [re, rep] of AR_RULES) { if (re.test(key)) { node.nodeValue = raw.replace(key, key.replace(re, rep)); return; } }
+    let v = raw; for (const [s, r] of AR_SUB) { if (v.includes(s)) v = v.split(s).join(r); }
+    if (v !== raw) node.nodeValue = v;
+  });
+  root.querySelectorAll("input[placeholder],textarea[placeholder]").forEach(el => {
+    const p = el.getAttribute("placeholder"); if (p && AR[p.trim()]) el.setAttribute("placeholder", AR[p.trim()]);
+  });
+}
+
+function setLang(l) {
+  state.lang = l;
+  const phone = document.querySelector(".phone");
+  phone.setAttribute("dir", l === "ar" ? "rtl" : "ltr");
+  phone.classList.toggle("rtl", l === "ar");
+  const cur = state.stack[state.stack.length - 1] || { name: "engDashboard", params: {} };
+  render(cur.name, cur.params, "enter");
+  toast(l === "ar" ? "تم التغيير إلى العربية" : "Switched to English", "globe");
+}
+
+function openLanguage() {
+  const cur = state.lang;
+  openSheet(`<h3 style="font-weight:800;font-size:17px;margin-bottom:14px">Language</h3>
+    <div class="list">
+      <div class="list-item" onclick="closeAll();setLang('en')">
+        <div class="thumb" style="background:var(--brand-grad)">EN</div>
+        <div class="li-main"><div class="t">English</div><div class="s">Left-to-right</div></div>
+        ${cur === "en" ? `<span style="color:var(--brand-1)">${icon("check", 22)}</span>` : ""}
+      </div>
+      <div class="list-item" onclick="closeAll();setLang('ar')">
+        <div class="thumb" style="background:linear-gradient(135deg,#10b981,#3b82f6);font-size:22px">ع</div>
+        <div class="li-main"><div class="t">العربية</div><div class="s" dir="rtl">من اليمين إلى اليسار</div></div>
+        ${cur === "ar" ? `<span style="color:var(--brand-1)">${icon("check", 22)}</span>` : ""}
+      </div>
+    </div>`);
 }
 
 /* ---------- Boot ---------- */

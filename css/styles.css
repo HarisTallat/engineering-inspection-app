@@ -225,8 +225,8 @@ body {
   width: 120px; height: 120px; border-radius: 50%;
   background: rgba(255,255,255,.10);
 }
-.hero .label { font-size: 12.5px; opacity: .85; font-weight: 600; }
-.hero .big { font-size: 32px; font-weight: 850; letter-spacing: -1px; margin: 4px 0; }
+.hero .label { font-size: 12.5px; opacity: .85; font-weight: 600; position: relative; z-index: 2; }
+.hero .big { font-size: 32px; font-weight: 850; letter-spacing: -1px; margin: 4px 0; position: relative; z-index: 2; }
 .hero .row { display: flex; gap: 8px; margin-top: 14px; position: relative; z-index: 2; }
 .hero .pill {
   background: rgba(255,255,255,.18); backdrop-filter: blur(6px);
@@ -511,6 +511,17 @@ body {
 /* signature pad */
 .sig-pad { position: relative; height: 150px; border: 2px dashed var(--border-strong); border-radius: 16px; background: var(--surface-2); overflow: hidden; }
 .sig-pad svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* ---------- RTL / Arabic ---------- */
+.phone[dir="rtl"] { font-family: "Cairo", var(--font); }
+.phone[dir="rtl"] input, .phone[dir="rtl"] textarea, .phone[dir="rtl"] select { text-align: right; }
+.phone[dir="rtl"] .field label { padding-left: 0; padding-right: 3px; }
+.phone[dir="rtl"] .fab { right: auto; left: 18px; }
+.phone[dir="rtl"] .toast { direction: rtl; }
+/* flip the back chevron and row chevrons so they point the RTL way */
+.phone[dir="rtl"] .app-header > .hicon:first-child svg,
+.phone[dir="rtl"] .section-title .link svg { transform: scaleX(-1); }
+.phone[dir="rtl"] .login-pass-pad { padding-left: 44px; padding-right: 42px; }
 
 /* ---------- Responsive: fill the screen on any phone (portrait or landscape) ---------- */
 @media (max-width: 640px), (max-height: 640px) {
